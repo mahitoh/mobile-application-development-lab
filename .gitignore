@@ -25,3 +25,23 @@ replay_pid*
 
 # Kotlin Gradle plugin data, see https://kotlinlang.org/docs/whatsnew20.html#new-directory-for-kotlin-data-in-gradle-projects
 .kotlin/
+.gradle/
+**/out/
+*.class
+
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+!gradle/wrapper/gradle-wrapper.properties
+gradle/wrapper/gradle-wrapper.jar
+
+results.xlsx
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
