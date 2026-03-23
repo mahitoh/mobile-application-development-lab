@@ -1,45 +1,53 @@
-.gradle
+# --- Gradle Build Artifacts ---
+.gradle/
 build/
+bin/
+out/
+.kotlin/
+gradle-app.setting
 !gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+# --- IntelliJ IDEA ---
+.idea/
 *.iws
 *.iml
 *.ipr
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
+cmake-build-*/
 
-### Kotlin ###
-.kotlin
-
-### Eclipse ###
-.apt_generated
+# --- Eclipse ---
+.apt_generated/
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
+.sts4-cache/
 
-### NetBeans ###
+# --- NetBeans ---
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
+# --- VS Code ---
 .vscode/
 
-### Mac OS ###
+# --- OS Specific ---
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Grade Calculator Specific (Generated Reports) ---
+*.xlsx
+*.xls
+*.pdf
+# Allow these in resources if needed
+!**/src/main/resources/**/*.xlsx
+!**/src/main/resources/**/*.xls
+!**/src/main/resources/**/*.pdf
+
+# --- Logs and Properties ---
+*.log
+local.properties

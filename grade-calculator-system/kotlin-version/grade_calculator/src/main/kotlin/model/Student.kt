@@ -1,70 +1,61 @@
 package org.example.model
 
+import org.example.service.GradeCalculator
+
 /**
  * Student data class representing a student's academic record.
- * Demonstrates OOP principles with encapsulation and data modeling.
+ * Demonstrates OOP principles with encapsulation and data modelling.
  *
- * @property name Student's full name
+ * OPEN FOR EXTENSION (OCP):
+ * Grade assignment is fully delegated to [GradeCalculator.strategy].
+ * Changing the grading scale requires only swapping the strategy —
+ * this class never needs to be modified.
+ *
+ * @property name       Student's full name
  * @property courseCode Course identifier (e.g., CS101)
  * @property courseName Full course name
- * @property attendance Attendance score (max 10%)
- * @property ca Continuous Assessment score (max 20%)
- * @property exam Examination score (max 70%)
- * @property total Computed total score
- * @property grade Assigned grade based on total
+ * @property attendance Attendance score (default max 10)
+ * @property ca         Continuous Assessment score (default max 20)
+ * @property exam       Examination score (default max 70)
+ * @property total      Computed total score
+ * @property grade      Assigned grade (populated after [process] is called)
  */
 data class Student(
     val name: String,
     val courseCode: String,
     val courseName: String,
-    val attendance: Double,
-    val ca: Double,
-    val exam: Double,
+    val scores: Map<String, Double>, // Component Name -> Score
     var total: Double = 0.0,
-    var grade: String = ""
+    var grade: String = "",
+    var gpa: Double = 0.0
 ) {
     /**
-     * Calculate the total score from all components.
-     * Formula: Total = Attendance + CA + Exam
-     * @return The calculated total score
+     * Get specific score component by name.
      */
+    fun getScore(componentName: String): Double = scores[componentName] ?: 0.0
+
+    // Convenience getters for old structure compatibility in UI
+    val attendance: Double get() = getScore("Attendance")
+    val ca: Double get() = getScore("CA")
+    val exam: Double get() = getScore("Exam")
+
     fun calculateTotal(): Double {
-        total = attendance + ca + exam
+        total = scores.values.sum()
         return total
     }
 
-    /**
-     * Assign grade based on the total score using the grading scale.
-     * Grade Scale:
-     * - A: 70-100
-     * - B: 60-69
-     * - C: 50-59
-     * - D: 45-49
-     * - F: 0-44
-     * @return The assigned grade
-     */
     fun assignGrade(): String {
-        grade = when {
-            total >= 70 -> "A"
-            total >= 60 -> "B"
-            total >= 50 -> "C"
-            total >= 45 -> "D"
-            else -> "F"
-        }
+        grade = GradeCalculator.calculateGrade(total)
+        gpa = GradeCalculator.strategy.getGpa(total)
         return grade
     }
 
-    /**
-     * Process the student record: calculate total and assign grade.
-     * Convenience method combining both operations.
-     */
     fun process() {
         calculateTotal()
         assignGrade()
     }
 
-    override fun toString(): String {
-        return "Student(name='$name', course='$courseCode - $courseName', " +
-                "attendance=$attendance, ca=$ca, exam=$exam, total=$total, grade='$grade')"
-    }
+    override fun toString(): String =
+        "Student(name='$name', course='$courseCode - $courseName', " +
+        "scores=$scores, total=$total, grade='$grade')"
 }

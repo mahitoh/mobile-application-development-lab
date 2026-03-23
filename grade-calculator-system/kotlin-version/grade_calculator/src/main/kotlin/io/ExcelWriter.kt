@@ -56,7 +56,13 @@ object ExcelWriter {
         )
 
         // Create header row
-        val headers = listOf("Name", "Course Code", "Course Name", "Attendance", "CA", "Exam", "Total", "Grade")
+        val scoreConfig = org.example.service.ResultProcessor.scoreConfig
+        val scoreComponentNames = scoreConfig.components.map { it.name }
+        
+        val headers = mutableListOf("Name", "Course Code", "Course Name")
+        headers.addAll(scoreComponentNames)
+        headers.addAll(listOf("Total", "Grade"))
+
         val headerRow = sheet.createRow(0)
         headers.forEachIndexed { index, header ->
             val cell = headerRow.createCell(index)
@@ -64,39 +70,22 @@ object ExcelWriter {
             cell.cellStyle = headerStyle
         }
 
-        // Create data rows using forEach (higher-order function)
-        students.forEachIndexed { index, student ->
-            val row = sheet.createRow(index + 1)
-
-            row.createCell(0).apply {
-                setCellValue(student.name)
-                cellStyle = dataStyle
+        // Create data rows
+        students.forEachIndexed { studentIndex, student ->
+            val row = sheet.createRow(studentIndex + 1)
+            var col = 0
+            
+            row.createCell(col++).apply { setCellValue(student.name); cellStyle = dataStyle }
+            row.createCell(col++).apply { setCellValue(student.courseCode); cellStyle = dataStyle }
+            row.createCell(col++).apply { setCellValue(student.courseName); cellStyle = dataStyle }
+            
+            // Dynamic score components
+            scoreComponentNames.forEach { componentName ->
+                row.createCell(col++).apply { setCellValue(student.getScore(componentName)); cellStyle = dataStyle }
             }
-            row.createCell(1).apply {
-                setCellValue(student.courseCode)
-                cellStyle = dataStyle
-            }
-            row.createCell(2).apply {
-                setCellValue(student.courseName)
-                cellStyle = dataStyle
-            }
-            row.createCell(3).apply {
-                setCellValue(student.attendance)
-                cellStyle = dataStyle
-            }
-            row.createCell(4).apply {
-                setCellValue(student.ca)
-                cellStyle = dataStyle
-            }
-            row.createCell(5).apply {
-                setCellValue(student.exam)
-                cellStyle = dataStyle
-            }
-            row.createCell(6).apply {
-                setCellValue(student.total)
-                cellStyle = dataStyle
-            }
-            row.createCell(7).apply {
+            
+            row.createCell(col++).apply { setCellValue(student.total); cellStyle = dataStyle }
+            row.createCell(col++).apply {
                 setCellValue(student.grade)
                 cellStyle = gradeStyles[student.grade] ?: dataStyle
             }
@@ -186,20 +175,55 @@ object ExcelWriter {
 
         rowNum++ // Empty row
 
-        // Statistics
+
         val stats = listOf(
             "Total Students" to students.size,
+
             "Class Average" to "%.2f".format(students.map { it.total }.average()),
+
+
+            "Median Score" to "%.1f".format(students.map { it.total }.sorted().let { scores ->
+                if (scores.size % 2 == 0) {
+                    (scores[scores.size / 2 - 1] + scores[scores.size / 2]) / 2
+                } else {
+                    scores[scores.size / 2]
+                }
+            }),
+
+
+            "Mode Score" to "%.1f".format(students.map { it.total }
+                .groupingBy { it }
+                .eachCount()
+                .maxByOrNull { it.value }?.key ?: 0.0),
+
+
+            "Standard Deviation" to "%.2f".format(
+
+                students.map { it.total }.let { scores ->
+                    val mean = scores.average()
+                    kotlin.math.sqrt(scores.map { (it - mean) * (it - mean) }.average())
+                }
+            ),
+
             "Highest Score" to "%.1f".format(students.maxOfOrNull { it.total } ?: 0.0),
+
             "Lowest Score" to "%.1f".format(students.minOfOrNull { it.total } ?: 0.0),
+
             "Passed" to students.count { it.grade != "F" },
+
             "Failed" to students.count { it.grade == "F" },
+
             "Pass Rate" to "%.1f%%".format(
+
                 if (students.isNotEmpty())
+
                     students.count { it.grade != "F" }.toDouble() / students.size * 100
                 else 0.0
+
             )
+
         )
+
 
         stats.forEach { (label, value) ->
             val row = sheet.createRow(rowNum++)
@@ -212,17 +236,24 @@ object ExcelWriter {
 
         rowNum++ // Empty row
 
+        // Calculate grade distribution
+        val distribution = students.groupingBy { it.grade }.eachCount().mapValues { it.value.toDouble() }
+
         // Grade Distribution
         sheet.createRow(rowNum++).createCell(0).apply {
             setCellValue("Grade Distribution")
             cellStyle = headerStyle
         }
 
-        val distribution = students.groupingBy { it.grade }.eachCount()
+
         listOf("A", "B", "C", "D", "F").forEach { grade ->
+
             val row = sheet.createRow(rowNum++)
+
             row.createCell(0).setCellValue("Grade $grade")
+
             row.createCell(1).setCellValue((distribution[grade] ?: 0).toDouble())
+
         }
 
         // Auto-size

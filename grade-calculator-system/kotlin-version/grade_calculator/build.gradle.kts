@@ -22,6 +22,9 @@ dependencies {
     implementation("org.apache.poi:poi:5.2.5")
     implementation("org.apache.poi:poi-ooxml:5.2.5")
     
+    // PDF Export
+    implementation("com.github.librepdf:openpdf:2.0.3")
+
     // Testing
     testImplementation(kotlin("test"))
 }

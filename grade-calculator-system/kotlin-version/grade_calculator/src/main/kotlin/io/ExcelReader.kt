@@ -66,18 +66,28 @@ object ExcelReader {
      * @return Student object or null if row is empty
      */
     private fun parseRow(row: Row): Student? {
-        // Check if row has data
         val nameCell = row.getCell(0) ?: return null
         val name = getCellStringValue(nameCell)
         if (name.isBlank()) return null
 
+        val courseCode = getCellStringValue(row.getCell(1))
+        val courseName = getCellStringValue(row.getCell(2))
+
+        // Read scores dynamically based on the active config
+        val scoreConfig = org.example.service.ResultProcessor.scoreConfig
+        val scores = mutableMapOf<String, Double>()
+        
+        scoreConfig.components.forEachIndexed { index, component ->
+            // Column 3 is the first score column
+            val scoreValue = getCellNumericValue(row.getCell(3 + index))
+            scores[component.name] = scoreValue
+        }
+
         return Student(
             name = name,
-            courseCode = getCellStringValue(row.getCell(1)),
-            courseName = getCellStringValue(row.getCell(2)),
-            attendance = getCellNumericValue(row.getCell(3)),
-            ca = getCellNumericValue(row.getCell(4)),
-            exam = getCellNumericValue(row.getCell(5))
+            courseCode = courseCode,
+            courseName = courseName,
+            scores = scores
         )
     }
 
