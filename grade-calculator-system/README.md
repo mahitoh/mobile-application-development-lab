@@ -1,74 +1,85 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/Language-Kotlin-blueviolet?style=for-the-badge" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Dual_Mode-GUI_%2B_Console-green?style=for-the-badge" alt="Dual Mode">
-</p>
+# 📊 Grade Calculator System
 
-# Grade Calculator System
+[![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![JavaFX](https://img.shields.io/badge/GUI-JavaFX-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjfx.io/)
+[![Interface](https://img.shields.io/badge/Mode-GUI_%2B_Console-22C55E?style=for-the-badge)](https://github.com/mahitoh/mobile-application-development-lab)
 
-> A student grade calculator implemented in **Kotlin**, supporting **two interfaces** (GUI & Console). Reads student data from Excel files, calculates grades, and exports results.
+> A production-grade student grading system implemented in **Kotlin**. Features a dual-interface approach with a modern **JavaFX Desktop GUI** and a robust **Interactive CLI**, both supported by a unified business logic layer.
 
 ---
 
-## Architecture Overview
+## ✨ Features
 
+- **📂 Excel Integration:** Full read/write support for `.xlsx` files using Apache POI.
+- **🖥️ Dual Mode:** Seamlessly switch between graphical and console interfaces.
+- **📊 Advanced Analytics:** Built-in charts (Pie/Bar) and detailed statistical processing.
+- **⚡ Reactive UI:** Live search, dynamic filtering, and color-coded results.
+- **📁 Export Capabilities:** Generate professional Excel reports and failure sheets.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+graph TD
+    UI[User Interface] --> SL[Service Layer]
+    SL --> ML[Model Layer]
+    SL --> IO[IO Layer]
+    
+    subgraph UI
+        GUI[JavaFX Desktop]
+        CLI[Console Menu]
+    end
+    
+    subgraph SL
+        GC[GradeCalculator]
+        RP[ResultProcessor]
+    end
+    
+    subgraph ML
+        ST[Student Data Class]
+    end
+    
+    subgraph IO
+        ER[ExcelReader]
+        EW[ExcelWriter]
+    end
+
+    style UI fill:#f9f,stroke:#333,stroke-width:2px
+    style SL fill:#ccf,stroke:#333,stroke-width:2px
+    style ML fill:#cfc,stroke:#333,stroke-width:2px
+    style IO fill:#ffc,stroke:#333,stroke-width:2px
 ```
-┌──────────────────────────────────────────────────────────┐
-│                    ENTRY POINTS                          │
-│                                                          │
-│   ┌─────────────┐              ┌──────────────────┐      │
-│   │   GUI Mode  │              │  Console Mode    │      │
-│   │   (JavaFX)  │              │  (Interactive    │      │
-│   │             │              │   CLI Menu)      │      │
-│   └──────┬──────┘              └────────┬─────────┘      │
-│          │                              │                │
-│          └──────────┬───────────────────┘                │
-│                     ▼                                    │
-│   ┌─────────────────────────────────────┐                │
-│   │           SERVICE LAYER             │                │
-│   │  GradeCalculator · ResultProcessor  │                │
-│   └──────────────────┬──────────────────┘                │
-│                      ▼                                   │
-│   ┌──────────────────────────────────────┐               │
-│   │            MODEL LAYER               │               │
-│   │          Student data class          │               │
-│   └──────────────────┬───────────────────┘               │
-│                      ▼                                   │
-│   ┌──────────────────────────────────────┐               │
-│   │             IO LAYER                 │               │
-│   │     ExcelReader · ExcelWriter        │               │
-│   └──────────────────────────────────────┘               │
-└──────────────────────────────────────────────────────────┘
+
+---
+
+## ⚡ Quick Start
+
+### 1. Requirements
+* **JDK 21+** (e.g., [Temurin 21](https://adoptium.net/))
+
+### 2. Execution
+```bash
+# Run Desktop GUI (Default)
+cd kotlin-version/grade_calculator && ./gradlew run
+
+# Run Console Mode
+cd kotlin-version/grade_calculator && ./gradlew run --args="--console"
 ```
 
 ---
 
-## Tech Stack
+## 🧭 Grading System
 
-| | Details |
-|---|---|
-| **Language** | Kotlin 2.0 (JVM 21) |
-| **GUI Framework** | JavaFX 21 |
-| **Console** | `--console` flag on same entry point |
-| **Excel Library** | Apache POI 5.2.5 |
-| **Build System** | Gradle 9.0 (Kotlin DSL) |
-
----
-
-## Grading System
-
-### Score Components
-
-| Component | Max Score | Weight |
-|-----------|-----------|--------|
-| Attendance | 10 | 10% |
-| Continuous Assessment (CA) | 20 | 20% |
-| Exam | 70 | 70% |
+| Component | Max | Weight |
+| :--- | :--- | :--- |
+| **Attendance** | 10 | 10% |
+| **CA** | 20 | 20% |
+| **Exam** | 70 | 70% |
 | **Total** | **100** | **100%** |
 
-### Grade Scale
-
-| Grade | Score Range | Status |
-|-------|-------------|--------|
+| Grade | Score | Status |
+| :--- | :--- | :--- |
 | **A** | 70 – 100 | Pass |
 | **B** | 60 – 69 | Pass |
 | **C** | 50 – 59 | Pass |
@@ -77,51 +88,12 @@
 
 ---
 
-## Features
-
-### GUI Mode
-- 📂 Load `.xlsx` Excel files via file picker dialog
-- 📊 Tabbed interface: Student Sheet → Analytics → Rankings
-- ✏️ Inline editing of student scores
-- 🔍 Search, filter by grade, sort by any column
-- 📈 Pie chart & bar chart for grade distribution
-- 💾 Export processed results and failed students to Excel
-
-### Console Mode
-- 📂 Load `.xlsx` files by entering the file path
-- 📊 Formatted tables for student data, statistics, and rankings
-- 🔍 Filter students by grade
-- 💾 Export results and failed students to Excel
-- 📋 Interactive 9-option text menu
+## 💎 Sample Data
+Testing files are provided in the [`sample-data/`](../sample-data/) directory for immediate experimentation.
 
 ---
 
-## Quick Start
+<p align="center">
+  Generated for Educational Excellence
+</p>
 
-```bash
-# GUI (default)
-cd kotlin-version/grade_calculator && ./gradlew run
-
-# Console
-cd kotlin-version/grade_calculator && ./gradlew run --args="--console"
-```
-
----
-
-## Sample Data
-
-Test files are in the [`sample-data/`](../sample-data/) directory — 5 realistic `.xlsx` files compatible with both versions.
-
----
-
-## Concepts Demonstrated
-
-| Concept | How It's Used |
-|---------|---------------|
-| **OOP** | `Student` class/data class, service objects, encapsulation |
-| **Lambdas** | Grade rule as lambda, inline predicates, transform functions |
-| **Higher-Order Functions** | `map`, `filter`/`where`, `fold`/`reduce`, `forEach`, `sort`, `groupBy` |
-| **File I/O** | Excel read/write with validation and error handling |
-| **GUI Development** | JavaFX dark theme layouts |
-| **Console I/O** | Interactive menu, `stdin`/`stdout`, formatted table output |
-| **Modular Design** | Separate model, service, IO, and UI layers |
